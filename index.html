@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Obra: stock, precios y presupuestos</title>
+<meta name="claude:search" content="Aplicación para obra y construcción: control de stock de materiales (arena, cemento, pintura), lista de precios actualizable por mes, tareas con materiales y mano de obra, y armado de cómputo y presupuesto con o sin materiales.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#f2f0ea;--sf:#fffefb;--tx:#1d1d1b;--mu:#5f5e57;--bd:#d9d5c9;--ac:#b94a12;--acx:#fff;--ok:#2f7d4f;--bad:#b3261e;--wn:#fdf0dc}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#171715;--sf:#222220;--tx:#f0efe8;--mu:#a3a198;--bd:#3a3935;--ac:#e8803f;--acx:#1a1a18;--ok:#6cc08c;--bad:#f2837c;--wn:#3a2f1c}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#171715;--sf:#222220;--tx:#f0efe8;--mu:#a3a198;--bd:#3a3935;--ac:#e8803f;--acx:#1a1a18;--ok:#6cc08c;--bad:#f2837c;--wn:#3a2f1c}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 "IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1000px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:0;font-weight:700;letter-spacing:-.01em;border-left:5px solid var(--ac);padding-left:10px}h1 span{font-weight:400;color:var(--mu);font-size:15px;letter-spacing:0}h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mu);margin:22px 0 8px}
+.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.card{background:var(--sf);border:1px solid var(--bd);border-radius:6px;padding:16px;margin:14px 0;box-shadow:0 1px 0 var(--bd)}
+.tabs{display:flex;gap:0;margin:16px 0;border-bottom:1px solid var(--bd);position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);z-index:11}body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+main .tabs button{flex:1;border:0;border-radius:0;background:none;border-bottom:3px solid transparent;margin-bottom:-1px;color:var(--mu);font-weight:600;font-size:16px;height:auto;padding:12px 4px}main .tabs button.on{color:var(--tx);border-bottom-color:var(--ac)}
+button{font:inherit;font-weight:500;border:1px solid var(--bd);background:var(--sf);color:var(--tx);border-radius:6px;padding:0 16px;height:42px;cursor:pointer}button:hover{border-color:var(--ac)}
+button.on,button.pri{background:var(--ac);color:var(--acx);border-color:var(--ac);font-weight:600}
+button.x{color:var(--bad);padding:0 10px;height:34px;font-size:13px;background:none;border-color:transparent}button.x:hover{border-color:var(--bad)}
+input,select{font:inherit;font-size:15px;height:42px;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:6px;padding:8px 10px;width:100%;min-width:0}
+input[type=checkbox],input[type=radio]{width:auto;height:auto;margin-right:6px;accent-color:var(--ac)}
+.w{overflow-x:auto}summary{cursor:pointer}.card:has(h2){border-left:4px solid var(--ac)}button{transition:border-color .15s,background .15s}
+@media (max-width:640px){main{padding:12px}h1 span{display:block}main .tabs button{font-size:14px}}
+@media print{.tabs,button,#st,.top .row,details,.nop{display:none!important}body{background:#fff}input,select{border:0;background:none;appearance:none;padding:0;height:auto}}input:focus,select:focus{outline:2px solid var(--ac);outline-offset:-1px}
+table{border-collapse:collapse;width:100%;min-width:560px}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--mu);text-align:left;font-weight:600;padding:6px 8px}
+td{padding:8px;border-top:1px solid var(--bd);vertical-align:middle}tbody tr:hover{background:color-mix(in srgb,var(--ac) 7%,transparent)}.low td:first-child{box-shadow:inset 4px 0 var(--ac)}
+td.r,th.r{text-align:right}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:end}
+.row>label{display:flex;flex-direction:column;gap:4px;font-size:12px;text-transform:uppercase;letter-spacing:.05em;font-weight:600;color:var(--mu);flex:1;min-width:110px}
+.low{background:var(--wn)}.bad{color:var(--bad);font-weight:600}.okc{color:var(--ok)}.mu{color:var(--mu);font-size:14px}
+.tot{display:flex;justify-content:space-between;padding:4px 0}.tot.big{font-size:22px;font-weight:700;border-top:2px solid var(--tx);margin-top:8px;padding-top:10px}.tot{font-size:16px;padding:6px 0;font-variant-numeric:tabular-nums}.tot.big span:last-child{color:var(--ac)}td{font-variant-numeric:tabular-nums}
+#st{font-size:12px;color:var(--mu)}
+</style>
+</head>
+<body>
+<main>
+<div class="top">
+  <h1>Obra <span>stock, precios y presupuestos</span></h1>
+  <div class="row" style="align-items:center">
+    <label style="min-width:150px">Precios vigentes en el mes<input type="month" id="mes" onchange="S.month=this.value;render()"></label>
+  </div>
+</div>
+<div id="st"></div>
+<div class="tabs" id="tabs"></div>
+<div id="app"></div>
+<div class="card nop"><b>Copia de seguridad</b>
+<div class="mu" style="margin:4px 0 8px">Descargá un archivo con todos tus datos de vez en cuando. Con ese archivo podés recuperar todo en esta página.</div>
+<div class="row"><button onclick="backup()">Descargar copia</button><button onclick="document.getElementById('rf').click()">Restaurar copia</button><input type="file" id="rf" accept=".json,application/json" hidden onchange="restore(this)"></div></div>
+<p class="mu">Los datos se guardan automáticamente. Para pasar a PDF usá Exportar → PDF del menú de la página.</p>
+</main>
+<script>
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>(n||0).toLocaleString('es-AR',{style:'currency',currency:'ARS',maximumFractionDigits:0});
+const fmtG=fmt;
+const num=v=>parseFloat(String(v).replace(',','.'))||0;
+const rd=n=>Math.round(n*100)/100;
+const uid=()=>Math.random().toString(36).slice(2,8);
+const MES=new Date().toISOString().slice(0,7);
+
+function defaults(){
+  const m=[['Arena','m³',10,3,18000],['Cemento','bolsa 50 kg',40,10,9500],['Cal','bolsa 25 kg',20,5,6000],
+    ['Pintura látex 20 L','balde',4,2,85000],['Esmalte sintético 4 L','lata',3,1,38000],['Enduido 20 L','balde',3,1,42000],['Lija','un',30,10,900]]
+    .map(a=>({id:uid(),n:a[0],u:a[1],s:a[2],min:a[3],h:{[MES]:a[4]}}));
+  const id=n=>m.find(x=>x.n.startsWith(n)).id;
+  const t=[
+    {id:uid(),n:'Pintura pared',u:'m²',l:3000,hr:0.3,it:[{m:id('Pintura látex'),q:0.012},{m:id('Lija'),q:0.05}]},
+    {id:uid(),n:'Pintura látex (cielorraso)',u:'m²',l:3500,hr:0.4,it:[{m:id('Pintura látex'),q:0.014},{m:id('Enduido'),q:0.02}]},
+    {id:uid(),n:'Pintura puerta',u:'un',l:25000,hr:3,it:[{m:id('Esmalte'),q:0.25},{m:id('Lija'),q:2}]}];
+  const b=[{id:uid(),n:'Ejemplo: pintura departamento',c:'',mat:true,pct:0,ln:[{t:t[0].id,q:80},{t:t[2].id,q:4}]}];
+  return {mats:m,tasks:t,buds:b,cur:b[0].id};
+}
+let S={...defaults(),month:MES,tab:'mat'};
+let ready=false,db=null,tm=null;
+
+/* ---------- precios ---------- */
+function P(m,mo=S.month){const h=m.h||{},ks=Object.keys(h).sort();let r=null;for(const k of ks)if(k<=mo)r=h[k];
+  if(r===null&&ks.length)r=h[ks[0]];return r||0}
+const mat=id=>S.mats.find(x=>x.id==id);
+function pm(mo,d){const [y,m]=mo.split('-').map(Number);const x=new Date(y,m-1+d,1);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')}
+function PM(m,mo){const h=m.h||{},ks=Object.keys(h).sort();let r=null;for(const k of ks)if(k<=mo)r=h[k];return r||0}
+function prevCell(m){const a=PM(m,pm(S.month,-1)),b=P(m);const d=a?((b-a)/a*100):0;
+ const hist=Object.keys(m.h||{}).sort().reverse().map(k=>`${k}: ${fmt(m.h[k])}`).join(' · ');
+ return `${fmt(a)}<div class="mu">${a&&b!==a?(d>0?'+':'')+rd(d)+' % este mes':'sin cambio'}</div><details><summary class="mu">Historial</summary><div class="mu">${hist||'sin precios'}</div></details>`}
+
+/* ---------- guardado ---------- */
+function snapshot(){return {mats:S.mats,tasks:S.tasks,buds:S.buds,cur:S.cur}}
+function status(t){document.getElementById('st').textContent=t}
+function save(){
+  clearTimeout(tm);
+  tm=setTimeout(async()=>{
+    const d=snapshot();
+    try{localStorage.setItem('obra-v1',JSON.stringify(d))}catch(e){}
+    if(db&&ready){try{await db.doc('app/estado').set({json:JSON.stringify(d)});status('Guardado')}catch(e){status('Guardado solo en este dispositivo')}}
+    else status('Guardado en este dispositivo');
+  },400);
+}
+function apply(d){if(d&&d.mats){S.mats=d.mats;S.tasks=d.tasks||[];S.buds=d.buds||[];S.cur=d.cur||(S.buds[0]&&S.buds[0].id)}}
+async function init(){
+  try{const l=localStorage.getItem('obra-v1');if(l)apply(JSON.parse(l))}catch(e){}
+  render();
+  let to=setTimeout(()=>{ready=true},10000);
+  try{
+    const c=window.claude&&await claude.use('db');
+    if(c){db=c;const sn=await db.doc('app/estado').get();
+      if(sn.exists){const j=sn.data().json;if(j)apply(JSON.parse(j))}
+    }
+  }catch(e){}
+  clearTimeout(to);ready=true;render();
+}
+
+async function backup(){try{const d=window.claude&&await claude.use('downloads');if(!d){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(snapshot(),null,1)],{type:'application/json'}));a.download='obra-copia-'+MES+'.json';a.click();return}
+  await d.save({filename:'obra-copia-'+MES+'.json',data:new Blob([JSON.stringify(snapshot(),null,1)],{type:'application/json'})})}catch(e){status('No se descargó la copia')}}
+function restore(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();
+  r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.mats)throw 0;apply(d);save();render();status('Copia restaurada')}catch(e){status('El archivo no es válido')}};r.readAsText(f);inp.value=''}
+
+/* ---------- acciones ---------- */
+function setF(coll,id,f,v,isn){const o=S[coll].find(x=>x.id==id);if(!o)return;o[f]=isn?num(v):v;save();render()}
+function del(coll,id){if(coll==='mats'){S.tasks.forEach(t=>t.it=t.it.filter(i=>i.m!=id))}
+  S[coll]=S[coll].filter(x=>x.id!=id);if(coll==='buds'&&S.cur==id)S.cur=S.buds[0]&&S.buds[0].id;save();render()}
+function setP(id,v){const m=mat(id);m.h=m.h||{};m.h[S.month]=num(v);save();render()}
+function addMat(){const n=document.getElementById('nn').value.trim();if(!n)return;
+  S.mats.push({id:uid(),n,u:document.getElementById('nu').value.trim()||'un',s:0,min:0,h:{[S.month]:num(document.getElementById('np').value)}});save();render()}
+function ajuste(){const p=num(document.getElementById('aj').value);if(!p)return;
+  S.mats.forEach(m=>{m.h=m.h||{};m.h[S.month]=Math.round(P(m)*(1+p/100))});save();render()}
+function addTask(){S.tasks.push({id:uid(),n:'Nueva tarea',u:'m²',l:0,hr:0,it:[]});save();render()}
+function addIt(tid){const t=S.tasks.find(x=>x.id==tid);if(!S.mats.length)return;t.it.push({m:S.mats[0].id,q:1});save();render()}
+function setIt(tid,i,f,v){const t=S.tasks.find(x=>x.id==tid);t.it[i][f]=f==='q'?num(v):v;save();render()}
+function delIt(tid,i){S.tasks.find(x=>x.id==tid).it.splice(i,1);save();render()}
+function addBud(){const b={id:uid(),n:'Presupuesto nuevo',c:'',mat:true,pct:0,pm:S.month,ln:[]};S.buds.push(b);S.cur=b.id;save();render()}
+const cb=()=>S.buds.find(x=>x.id==S.cur);
+function setB(f,v){const b=cb();b[f]=f==='pct'?num(v):(f==='mat'?v:v);save();render()}
+function togEx(id){const b=cb();b.ex=b.ex||[];const i=b.ex.indexOf(id);i<0?b.ex.push(id):b.ex.splice(i,1);save();render()}
+function dupBud(){const b=cb();if(!b)return;const n=JSON.parse(JSON.stringify(b));n.id=uid();n.n=b.n+' (copia)';S.buds.push(n);S.cur=n.id;save();render()}
+function addLn(){if(!S.tasks.length)return;cb().ln.push({t:S.tasks[0].id,q:1});save();render()}
+function setLn(i,f,v){const l=cb().ln[i];l[f]=f==='q'?num(v):v;save();render()}
+function delLn(i){cb().ln.splice(i,1);save();render()}
+
+/* ---------- cálculo ---------- */
+function calc(b){
+  let lab=0,matc=0,hrs=0;const need={};const rows=[];
+  b.ln.forEach(l=>{const t=S.tasks.find(x=>x.id==l.t);if(!t)return;
+    const lb=t.l*l.q,hh=(t.hr||0)*l.q;hrs+=hh;let mc=0;
+    t.it.forEach(i=>{const m=mat(i.m);if(!m)return;const q=i.q*l.q;need[m.id]=(need[m.id]||0)+q;mc+=(b.ex||[]).includes(m.id)?0:q*P(m,b.pm||MES)});
+    lab+=lb;matc+=mc;rows.push({t,l,lb,mc,hh})});
+  const sub=lab+(b.mat?matc:0),ex=sub*(b.pct||0)/100;
+  return {lab,matc,hrs,need,rows,sub,ex,total:sub+ex};
+}
+
+/* ---------- vistas ---------- */
+const opts=(list,sel,key='n')=>list.map(x=>`<option value="${x.id}"${x.id==sel?' selected':''}>${esc(x[key])}</option>`).join('');
+
+function vMat(){
+  return `<div class="card"><div class="row">
+    <label style="flex:3">Material nuevo<input id="nn" placeholder="Ej: Ladrillo hueco"></label>
+    <label>Unidad<input id="nu" placeholder="bolsa, m³, un"></label>
+    <label>Precio (${esc(S.month)})<input id="np" inputmode="decimal" placeholder="0"></label>
+    <button class="pri" onclick="addMat()">Agregar</button></div></div>
+  <div class="card"><div class="row">
+    <label>Ajuste masivo de precios del mes (%)<input id="aj" inputmode="decimal" placeholder="Ej: 5"></label>
+    <button onclick="ajuste()">Aplicar a todos en ${esc(S.month)}</button></div>
+    <div class="mu" style="margin-top:6px">Cambiá el mes arriba y cargá precios nuevos: cada mes conserva su precio y los meses siguientes heredan el último cargado.</div></div>
+  <div class="card w"><table><thead><tr><th>Material</th><th>Unidad</th><th class="r">Stock</th><th class="r">Mínimo</th><th class="r">Precio en ${esc(S.month)}</th><th class="r">Precio en ${esc(pm(S.month,-1))}</th><th></th></tr></thead><tbody>
+  ${S.mats.map(m=>`<tr class="${m.s<=m.min?'low':''}">
+   <td><input value="${esc(m.n)}" onchange="setF('mats','${m.id}','n',this.value)"></td>
+   <td><input value="${esc(m.u)}" onchange="setF('mats','${m.id}','u',this.value)"></td>
+   <td><input inputmode="decimal" value="${m.s}" onchange="setF('mats','${m.id}','s',this.value,1)"></td>
+   <td><input inputmode="decimal" value="${m.min}" onchange="setF('mats','${m.id}','min',this.value,1)"></td>
+   <td><input inputmode="decimal" value="${P(m)}" title="${(m.h&&m.h[S.month]!=null)?'Actualizado este mes':'Precio heredado de un mes anterior'}" onchange="setP('${m.id}',this.value)">
+     <div class="mu">${(m.h&&m.h[S.month]!=null)?'<span class="okc">actualizado este mes</span>':'sin actualizar este mes'}</div></td>
+   <td class="r">${prevCell(m)}</td><td><button class="x" onclick="del('mats','${m.id}')">Quitar</button></td></tr>`).join('')||'<tr><td colspan="7" class="mu">Sin materiales todavía.</td></tr>'}
+  </tbody></table></div><div class="mu">Filas resaltadas: stock en o por debajo del mínimo.</div>`;
+}
+
+function vTask(){
+  return `<button class="pri" onclick="addTask()">+ Nueva tarea</button>`+S.tasks.map(t=>{
+    const mc=t.it.reduce((a,i)=>{const m=mat(i.m);return a+(m?i.q*P(m):0)},0);
+    return `<div class="card"><div class="row">
+     <label style="flex:3">Tarea<input value="${esc(t.n)}" onchange="setF('tasks','${t.id}','n',this.value)"></label>
+     <label>Unidad de medida<input value="${esc(t.u)}" onchange="setF('tasks','${t.id}','u',this.value)"></label>
+     <label>Mano de obra por unidad<input inputmode="decimal" value="${t.l}" onchange="setF('tasks','${t.id}','l',this.value,1)"></label><label>Horas por unidad<input inputmode="decimal" value="${t.hr||0}" onchange="setF('tasks','${t.id}','hr',this.value,1)"></label>
+     <button class="x" onclick="del('tasks','${t.id}')">Quitar</button></div>
+     <h2 style="font-size:16px">Materiales que se usan por cada 1 ${esc(t.u)}</h2>
+     <div class="w"><table style="min-width:600px"><thead><tr><th>Material</th><th>Cantidad por 1 ${esc(t.u)}</th><th>Unidad</th><th class="r">Precio por unidad</th><th class="r">Costo por 1 ${esc(t.u)}</th><th></th></tr></thead><tbody>${t.it.map((i,k)=>{const m=mat(i.m);return `<tr>
+      <td style="width:34%"><select onchange="setIt('${t.id}',${k},'m',this.value)">${opts(S.mats,i.m)}</select></td>
+      <td><input inputmode="decimal" value="${i.q}" onchange="setIt('${t.id}',${k},'q',this.value)"></td>
+      <td>${m?esc(m.u):''}</td><td class="r">${fmt(m?P(m):0)} / ${m?esc(m.u):''}</td><td class="r"><b>${fmt(m?i.q*P(m):0)}</b></td>
+      <td><button class="x" onclick="delIt('${t.id}',${k})">Quitar</button></td></tr>`}).join('')}</tbody></table></div>
+     <div class="row" style="justify-content:space-between;margin-top:8px"><button onclick="addIt('${t.id}')">+ Material</button>
+     <span style="font-size:16px">Materiales: ${fmt(mc)} / ${esc(t.u)} · Mano de obra: ${fmt(t.l)} / ${esc(t.u)} · Tiempo: ${t.hr||0} h / ${esc(t.u)}</span></div></div>`}).join('');
+}
+
+function vBud(){
+  const b=cb();
+  let h=`<div class="row"><label style="flex:3">Presupuesto<select onchange="S.cur=this.value;render()">${opts(S.buds,S.cur)}</select></label>
+   <button class="pri" onclick="addBud()">+ Nuevo</button><button onclick="dupBud()">Duplicar</button>${b?`<button class="x" onclick="del('buds','${b.id}')">Eliminar</button>`:''}</div>`;
+  if(!b)return h+'<p class="mu">Creá un presupuesto para empezar.</p>';
+  const c=calc(b);const fmt=b.px===false?()=>'—':fmtG;
+  h+=`<div class="card"><div class="row">
+   <label style="flex:2">Nombre<input value="${esc(b.n)}" onchange="setB('n',this.value)"></label>
+   <label style="flex:2">Cliente / obra<input value="${esc(b.c)}" onchange="setB('c',this.value)"></label>
+   <label>Gastos / ganancia (%)<input inputmode="decimal" value="${b.pct||0}" onchange="setB('pct',this.value)"></label></div>
+   <div style="margin-top:10px;display:flex;gap:16px;flex-wrap:wrap">
+    <label><input type="radio" name="md" ${b.mat?'checked':''} onchange="setB('mat',true)"> Mano de obra + materiales</label>
+    <label><input type="radio" name="md" ${!b.mat?'checked':''} onchange="setB('mat',false)"> Solo mano de obra</label>
+    <label><input type="checkbox" ${b.px===false?'':'checked'} onchange="setB('px',this.checked)"> Mostrar precios</label></div>
+   <div class="row" style="margin-top:12px"><label style="max-width:230px">Mes de los precios de este presupuesto<input type="month" value="${esc(b.pm||MES)}" onchange="setB('pm',this.value)"></label><button onclick="setB('pm',MES)">Actualizar a precios de este mes</button></div>
+   <div class="mu" style="margin-top:6px">Este presupuesto usa siempre los precios de ese mes, aunque cambies el mes de arriba. Así un presupuesto viejo no cambia solo.</div></div>
+   <div class="card w"><table><thead><tr><th>Tarea</th><th class="r">Cantidad</th><th>Un.</th><th class="r">Horas</th><th class="r">Mano de obra</th><th class="r">Materiales</th><th></th></tr></thead><tbody>
+   ${c.rows.length?b.ln.map((l,i)=>{const r=c.rows.find(x=>x.l===l);return `<tr>
+    <td><select onchange="setLn(${i},'t',this.value)">${opts(S.tasks,l.t)}</select></td>
+    <td><input inputmode="decimal" value="${l.q}" onchange="setLn(${i},'q',this.value)"></td>
+    <td class="mu">${r?esc(r.t.u):''}</td><td class="r">${rd(r?r.hh:0)}</td><td class="r">${fmt(r?r.lb:0)}</td>
+    <td class="r ${b.mat?'':'mu'}">${fmt(r?r.mc:0)}</td><td><button class="x" onclick="delLn(${i})">Quitar</button></td></tr>`}).join(''):'<tr><td colspan="7" class="mu">Agregá tareas al presupuesto.</td></tr>'}
+   </tbody></table><div style="margin-top:8px"><button onclick="addLn()">+ Agregar tarea</button></div></div>
+   <div class="card">
+    <div class="tot"><span>Tiempo estimado</span><b>${rd(c.hrs)} h · ${rd(c.hrs/8)} jornadas de 8 h</b></div>
+    ${b.px===false?'':`<div class="tot"><span>Mano de obra</span><b>${fmt(c.lab)}</b></div>`}
+    ${b.px===false?'':`<div class="tot"><span>Materiales ${b.mat?'':'<span class="mu">(no incluidos)</span>'}</span><b class="${b.mat?'':'mu'}">${fmt(c.matc)}</b></div>`}
+    ${b.pct?`<div class="tot"><span>Gastos / ganancia ${b.pct}%</span><b>${fmt(c.ex)}</b></div>`:''}
+    ${b.px===false?'':`<div class="tot big"><span>Total</span><span>${fmt(c.total)}</span></div>`}</div>`;
+  const ids=Object.keys(c.need);
+  h+=`<h2>Cómputo de materiales</h2><div class="mu" style="margin-bottom:8px">Si el cliente ya tiene un material (por ejemplo la pintura), tildálo en «Lo pone el cliente» y se saca del precio.</div><div class="card w"><table><thead><tr><th>Material</th><th class="r">Necesario</th><th>Un.</th><th class="r">En stock</th><th>Estado</th><th class="r">Costo</th><th>Lo pone el cliente</th></tr></thead><tbody>
+   ${ids.map(id=>{const m=mat(id),n=c.need[id],f=n-m.s,ex=(b.ex||[]).includes(id);return `<tr><td>${esc(m.n)}</td><td class="r">${rd(n)}</td><td class="mu">${esc(m.u)}</td><td class="r">${m.s}</td>
+    <td>${ex?'<span class="mu">Lo pone el cliente</span>':f>0?`<span class="bad">Faltan ${rd(f)}</span>`:'<span class="okc">Alcanza</span>'}</td><td class="r">${ex?'—':fmt(n*P(m,b.pm||MES))}</td><td><input type="checkbox" ${ex?'checked':''} onchange="togEx('${id}')"></td></tr>`}).join('')||'<tr><td colspan="7" class="mu">Sin materiales para calcular.</td></tr>'}
+   </tbody></table></div>`;
+  return h;
+}
+
+function vHis(){
+  if(!S.mats.length)return '<p class="mu">Sin materiales.</p>';
+  const m=mat(S.hm)||S.mats[0];S.hm=m.id;
+  const h=m.h||{},ks=Object.keys(h).sort(),q=S.hq||S.month,first=ks[0],has=first&&q>=first;
+  const rows=ks.slice().reverse().map((k,i,a)=>{const pv=a[i+1],p=pv?h[pv]:0,d=p?(h[k]-p)/p*100:null;
+    return `<tr><td>${esc(k)}</td><td class="r">${fmt(h[k])}</td><td class="r">${d===null?'—':(d>0?'+':'')+rd(d)+' %'}</td></tr>`}).join('');
+  return `<div class="card"><div class="row"><label style="flex:2">Material<select onchange="S.hm=this.value;render()">${opts(S.mats,m.id)}</select></label>
+   <label>Consultar mes<input type="month" value="${esc(q)}" onchange="S.hq=this.value;render()"></label></div>
+   <div class="tot big"><span>Precio en ${esc(q)}</span><span>${has?fmt(PM(m,q)):'sin dato'}</span></div>
+   ${has&&h[q]==null?'<div class="mu">No se cargó precio ese mes: se usa el último anterior.</div>':''}
+   ${!has?`<div class="mu">${first?'El primer precio cargado es de '+esc(first)+'.':'Todavía no hay precios cargados.'}</div>`:''}</div>
+  <div class="card w"><table style="min-width:360px"><thead><tr><th>Mes</th><th class="r">Precio</th><th class="r">Variación</th></tr></thead><tbody>${rows||'<tr><td colspan="3" class="mu">Sin precios cargados.</td></tr>'}</tbody></table></div>
+  <div class="mu">Para cargar un precio de un mes pasado, elegí ese mes arriba y editá el precio en Materiales y stock.</div>`}
+
+function render(){
+  document.getElementById('mes').value=S.month;
+  const T=[['mat','Materiales y stock'],['task','Tareas'],['bud','Presupuestos'],['his','Historial de precios']];
+  document.getElementById('tabs').innerHTML=T.map(t=>`<button class="${S.tab==t[0]?'on':''}" onclick="S.tab='${t[0]}';render()">${t[1]}</button>`).join('');
+  document.getElementById('app').innerHTML=S.tab==='mat'?vMat():S.tab==='task'?vTask():S.tab==='his'?vHis():vBud();
+}
+init();
+</script>
+</body>
+</html>

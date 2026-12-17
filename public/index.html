@@ -37,9 +37,18 @@ td.r,th.r{text-align:right}
 .low{background:var(--wn)}.bad{color:var(--bad);font-weight:600}.okc{color:var(--ok)}.mu{color:var(--mu);font-size:14px}
 .tot{display:flex;justify-content:space-between;padding:4px 0}.tot.big{font-size:22px;font-weight:700;border-top:2px solid var(--tx);margin-top:8px;padding-top:10px}.tot{font-size:16px;padding:6px 0;font-variant-numeric:tabular-nums}.tot.big span:last-child{color:var(--ac)}td{font-variant-numeric:tabular-nums}
 #st{font-size:12px;color:var(--mu)}
+#gate{display:none}body.locked #gate{display:block}body.locked main{display:none}
 </style>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 </head>
 <body>
+<div id="gate"><div class="card" style="max-width:420px;margin:14vh auto 0;text-align:center">
+<h1 style="display:inline-block;text-align:left">Obra <span>stock, precios y presupuestos</span></h1>
+<p class="mu" style="margin:16px 0">Iniciá sesión para ver tus materiales, tareas y presupuestos.</p>
+<button class="pri" onclick="fbLogin()">Iniciar sesión con Google</button>
+<div id="gst" class="mu" style="margin-top:12px"></div></div></div>
 <main>
 <div class="top">
   <h1>Obra <span>stock, precios y presupuestos</span></h1>
@@ -47,6 +56,7 @@ td.r,th.r{text-align:right}
     <label style="min-width:150px">Precios vigentes en el mes<input type="month" id="mes" onchange="S.month=this.value;render()"></label>
   </div>
 </div>
+<div id="fb" class="row" style="align-items:center;margin-top:8px"></div>
 <div id="st"></div>
 <div class="tabs" id="tabs"></div>
 <div id="app"></div>
@@ -55,7 +65,10 @@ td.r,th.r{text-align:right}
 <div class="row"><button onclick="backup()">Descargar copia</button><button onclick="document.getElementById('rf').click()">Restaurar copia</button><input type="file" id="rf" accept=".json,application/json" hidden onchange="restore(this)"></div></div>
 <p class="mu">Los datos se guardan automáticamente. Para pasar a PDF usá Exportar → PDF del menú de la página.</p>
 </main>
+<script src="config.js"></script>
 <script>
+// La configuración de Firebase se carga desde config.js (ese archivo no se sube a git)
+const FIREBASE_CONFIG=window.FIREBASE_CONFIG||null;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=n=>(n||0).toLocaleString('es-AR',{style:'currency',currency:'ARS',maximumFractionDigits:0});
 const fmtG=fmt;
@@ -91,13 +104,14 @@ function prevCell(m){const a=PM(m,pm(S.month,-1)),b=P(m);const d=a?((b-a)/a*100)
 
 /* ---------- guardado ---------- */
 function snapshot(){return {mats:S.mats,tasks:S.tasks,buds:S.buds,cur:S.cur}}
-function status(t){document.getElementById('st').textContent=t}
+function status(t){document.getElementById('st').textContent=t;const g=document.getElementById('gst');if(g)g.textContent=t}
 function save(){
   clearTimeout(tm);
   tm=setTimeout(async()=>{
     const d=snapshot();
     try{localStorage.setItem('obra-v1',JSON.stringify(d))}catch(e){}
     if(db&&ready){try{await db.doc('app/estado').set({json:JSON.stringify(d)});status('Guardado')}catch(e){status('Guardado solo en este dispositivo')}}
+    else if(fdb&&fuid){try{await fdb.doc('users/'+fuid+'/app/estado').set({json:JSON.stringify(d)});status('Guardado en la nube')}catch(e){status('No se pudo guardar en la nube: '+(e.code||''))}}
     else status('Guardado en este dispositivo');
   },400);
 }
@@ -112,13 +126,36 @@ async function init(){
       if(sn.exists){const j=sn.data().json;if(j)apply(JSON.parse(j))}
     }
   }catch(e){}
-  clearTimeout(to);ready=true;render();
+  clearTimeout(to);ready=true;render();fbInit();
 }
 
 async function backup(){try{const d=window.claude&&await claude.use('downloads');if(!d){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(snapshot(),null,1)],{type:'application/json'}));a.download='obra-copia-'+MES+'.json';a.click();return}
   await d.save({filename:'obra-copia-'+MES+'.json',data:new Blob([JSON.stringify(snapshot(),null,1)],{type:'application/json'})})}catch(e){status('No se descargó la copia')}}
 function restore(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();
   r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.mats)throw 0;apply(d);save();render();status('Copia restaurada')}catch(e){status('El archivo no es válido')}};r.readAsText(f);inp.value=''}
+
+/* ---------- Firebase ---------- */
+let fdb=null,fuid=null;
+function fbUi(u){document.getElementById('fb').innerHTML=u?`<span class="mu">Sesión: ${esc(u.email)}</span><button onclick="firebase.auth().signOut()">Cerrar sesión</button>`:`<button class="pri" onclick="fbLogin()">Iniciar sesión con Google para guardar en la nube</button>`}
+let fbBusy=false;function fbLogin(){if(fbBusy)return;fbBusy=true;firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e=>{if(e.code!=='auth/popup-closed-by-user'&&e.code!=='auth/cancelled-popup-request')status('No se pudo iniciar sesión: '+e.code)}).finally(()=>{fbBusy=false})}
+function fbInit(){
+  if(!FIREBASE_CONFIG||!window.firebase)return;
+  document.body.classList.add('locked');
+  firebase.initializeApp(FIREBASE_CONFIG);fdb=firebase.firestore();
+  firebase.auth().onAuthStateChanged(async u=>{
+    fuid=u?u.uid:null;fbUi(u);
+    if(!u){
+      document.body.classList.add('locked');
+      try{localStorage.removeItem('obra-v1')}catch(e){}
+      S={...defaults(),month:MES,tab:'mat'};return}
+    const ref=fdb.doc('users/'+u.uid+'/app/estado');
+    try{const sn=await ref.get();
+      if(sn.exists){apply(JSON.parse(sn.data().json));status('Datos cargados desde la nube')}
+      else{await ref.set({json:JSON.stringify(snapshot())});status('Datos subidos a la nube')}
+      render();document.body.classList.remove('locked');
+    }catch(e){status('Error de Firebase: '+(e.code||e.message))}
+  });
+}
 
 /* ---------- acciones ---------- */
 function setF(coll,id,f,v,isn){const o=S[coll].find(x=>x.id==id);if(!o)return;o[f]=isn?num(v):v;save();render()}

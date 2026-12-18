@@ -101,8 +101,8 @@ function toggleClientSupplied(materialId) {
 }
 function addBudgetLine() {
     if (!state.tasks.length) return;
-    currentBudget().lines.push({ 
-        taskId: state.tasks[0].id, quantity: 1 
+    currentBudget().lines.push({
+        taskId: state.tasks[0].id, quantity: 1
     });
     changed();
 }
@@ -116,10 +116,18 @@ function removeBudgetLine(index) {
 }
 
 /* --- extras del presupuesto (flete, otros costos) --- */
+// Agrega un extra solo si el usuario completó descripción, cantidad y precio.
 function addExtraItem() {
+    const description = document.getElementById('new-extra-description').value.trim();
+    const quantity = parseNumber(document.getElementById('new-extra-quantity').value);
+    const unitPrice = parseNumber(document.getElementById('new-extra-unit-price').value);
+    if (!description || quantity <= 0 || unitPrice <= 0) {
+        document.getElementById('new-extra-error').textContent = 'Completá la descripción, la cantidad y el precio del extra.';
+        return;
+    }
     const budget = currentBudget();
     budget.extraItems = budget.extraItems || [];
-    budget.extraItems.push({ description: 'Flete', quantity: 1, unitPrice: 0 });
+    budget.extraItems.push({ description, quantity, unitPrice });
     changed();
 }
 function updateExtraItem(index, field, value) {

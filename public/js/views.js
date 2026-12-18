@@ -239,9 +239,13 @@ function renderBudgetView() {
                     </thead>
                     <tbody>${extraRows}</tbody>
                 </table>
-                <div style="margin-top:8px">
-                    <button onclick="addExtraItem()">+ Agregar extra (flete, otros)</button>
+                <div class="row" style="margin-top:12px">
+                    <label style="flex:3">Extra nuevo<input id="new-extra-description" placeholder="Ej: Flete, volquete"></label>
+                    <label>Cantidad<input id="new-extra-quantity" inputmode="decimal" placeholder="0"></label>
+                    <label>Precio unitario<input id="new-extra-unit-price" inputmode="decimal" placeholder="0"></label>
+                    <button class="pri" onclick="addExtraItem()">Agregar</button>
                 </div>
+                <div id="new-extra-error" class="bad" style="margin-top:6px"></div>
             </div>
 
             <div class="card">

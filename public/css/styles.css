@@ -763,3 +763,89 @@ body.locked #gate {
   border-bottom-color: var(--ac-2);
   transform: none;
 }
+
+
+/* --- Ventana de confirmación (modal) --- */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(10, 14, 28, 0.55);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  animation: modalFade 0.15s ease;
+}
+
+.modal-overlay[hidden] {
+  display: none;
+}
+
+.modal {
+  width: 100%;
+  max-width: 440px;
+  background: var(--sf);
+  color: var(--tx);
+  border: 1px solid var(--bd);
+  border-radius: 16px;
+  padding: 24px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+  animation: modalPop 0.18s ease;
+}
+
+.modal h3 {
+  margin: 0 0 10px;
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.modal p {
+  margin: 0;
+  color: var(--mu);
+  font-size: 14px;
+  line-height: 1.55;
+  white-space: pre-line;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+button.danger-button {
+  background: var(--bad);
+  border-color: transparent;
+  color: #fff;
+}
+
+button.danger-button:hover {
+  filter: brightness(1.08);
+  border-color: transparent;
+}
+
+.modal-actions button:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--ac) 45%, transparent);
+  outline-offset: 2px;
+}
+
+@keyframes modalFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes modalPop {
+  from { opacity: 0; transform: translateY(8px) scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+
+@media print {
+  .modal-overlay {
+    display: none !important;
+  }
+}

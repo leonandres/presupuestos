@@ -10,9 +10,47 @@ function updateField(collection, id, field, value, isNumber) {
     item[field] = isNumber ? parseNumber(value) : value;
     changed();
 }
-function removeItem(collection, id) {
-    if (collection === 'materials') state.tasks.forEach(task => { task.materials = task.materials.filter(taskMaterial => taskMaterial.materialId != id) });
-    state[collection] = state[collection].filter(item => item.id != id);
+// Quita un material, una tarea o un presupuesto, avisando qué otras cosas se ven afectadas.
+async function removeItem(collection, id) {
+    const item = state[collection].find(candidate => candidate.id == id);
+    if (!item) return;
+
+    if (collection === 'materials') {
+        const tasksUsingIt = state.tasks.filter(task => task.materials.some(taskMaterial => taskMaterial.materialId == id));
+        const accepted = await askConfirmation({
+            title: `Quitar el material «${item.name}»`,
+            message: tasksUsingIt.length
+                ? `Se usa en ${tasksUsingIt.length} tarea(s): ${tasksUsingIt.map(task => task.name).join(', ')}.\n\nSe va a sacar de ellas y su costo va a cambiar.`
+                : 'Esta acción no se puede deshacer.',
+            acceptLabel: 'Quitar'
+        });
+        if (!accepted) return;
+        state.tasks.forEach(task => { task.materials = task.materials.filter(taskMaterial => taskMaterial.materialId != id) });
+    }
+
+    if (collection === 'tasks') {
+        const budgetsUsingIt = state.budgets.filter(budget => budget.lines.some(line => line.taskId == id));
+        const accepted = await askConfirmation({
+            title: `Quitar la tarea «${item.name}»`,
+            message: budgetsUsingIt.length
+                ? `Está en ${budgetsUsingIt.length} presupuesto(s): ${budgetsUsingIt.map(budget => budget.name).join(', ')}.\n\nSe va a sacar de ellos y el total de esos presupuestos va a bajar.`
+                : 'Esta acción no se puede deshacer.',
+            acceptLabel: 'Quitar'
+        });
+        if (!accepted) return;
+        state.budgets.forEach(budget => { budget.lines = budget.lines.filter(line => line.taskId != id) });
+    }
+
+    if (collection === 'budgets') {
+        const accepted = await askConfirmation({
+            title: `Eliminar el presupuesto «${item.name}»`,
+            message: 'Esta acción no se puede deshacer.',
+            acceptLabel: 'Eliminar'
+        });
+        if (!accepted) return;
+    }
+
+    state[collection] = state[collection].filter(candidate => candidate.id != id);
     if (collection === 'budgets' && state.currentBudgetId == id) state.currentBudgetId = state.budgets[0] && state.budgets[0].id;
     changed();
 }
@@ -61,8 +99,16 @@ function updateTaskMaterial(taskId, index, field, value) {
     task.materials[index][field] = field === 'quantityPerUnit' ? parseNumber(value) : value;
     changed();
 }
-function removeTaskMaterial(taskId, index) {
-    state.tasks.find(candidate => candidate.id == taskId).materials.splice(index, 1);
+async function removeTaskMaterial(taskId, index) {
+    const task = state.tasks.find(candidate => candidate.id == taskId);
+    const material = findMaterial(task.materials[index].materialId);
+    const accepted = await askConfirmation({
+        title: `Quitar «${material ? material.name : 'este material'}»`,
+        message: `Se va a sacar de la tarea «${task.name}».`,
+        acceptLabel: 'Quitar'
+    });
+    if (!accepted) return;
+    task.materials.splice(index, 1);
     changed();
 }
 
@@ -101,8 +147,8 @@ function toggleClientSupplied(materialId) {
 }
 function addBudgetLine() {
     if (!state.tasks.length) return;
-    currentBudget().lines.push({
-        taskId: state.tasks[0].id, quantity: 1
+    currentBudget().lines.push({ 
+        taskId: state.tasks[0].id, quantity: 1 
     });
     changed();
 }
@@ -110,8 +156,16 @@ function updateBudgetLine(index, field, value) {
     currentBudget().lines[index][field] = field === 'quantity' ? parseNumber(value) : value;
     changed();
 }
-function removeBudgetLine(index) {
-    currentBudget().lines.splice(index, 1);
+async function removeBudgetLine(index) {
+    const budget = currentBudget();
+    const task = state.tasks.find(candidate => candidate.id == budget.lines[index].taskId);
+    const accepted = await askConfirmation({
+        title: `Quitar «${task ? task.name : 'esta tarea'}»`,
+        message: `Se va a sacar del presupuesto «${budget.name}».`,
+        acceptLabel: 'Quitar'
+    });
+    if (!accepted) return;
+    budget.lines.splice(index, 1);
     changed();
 }
 
@@ -135,7 +189,14 @@ function updateExtraItem(index, field, value) {
     extraItem[field] = field === 'description' ? value : parseNumber(value);
     changed();
 }
-function removeExtraItem(index) {
-    currentBudget().extraItems.splice(index, 1);
+async function removeExtraItem(index) {
+    const budget = currentBudget();
+    const accepted = await askConfirmation({
+        title: `Quitar el extra «${budget.extraItems[index].description}»`,
+        message: `Se va a sacar del presupuesto «${budget.name}».`,
+        acceptLabel: 'Quitar'
+    });
+    if (!accepted) return;
+    budget.extraItems.splice(index, 1);
     changed();
 }

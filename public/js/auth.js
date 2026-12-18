@@ -11,11 +11,26 @@ function renderAuthBar(user) {
 function signInWithGoogle() {
     if (loginInProgress) return;
     loginInProgress = true;
+
+    const btn = document.querySelector('#gate .gate-btn');
+    const label = btn ? btn.querySelector('span') : null;
+    const originalText = label ? label.textContent : '';
+
+    if (btn) btn.disabled = true;
+    if (label) label.textContent = 'Iniciando sesión...';
+    showStatus('');
+
     firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider())
         .catch(error => {
-            if (error.code !== 'auth/popup-closed-by-user' && error.code !== 'auth/cancelled-popup-request') showStatus('No se pudo iniciar sesión: ' + error.code);
+            if (error.code !== 'auth/popup-closed-by-user' && error.code !== 'auth/cancelled-popup-request') {
+                showStatus('No se pudo iniciar sesión: ' + error.code);
+            }
         })
-        .finally(() => { loginInProgress = false });
+        .finally(() => {
+            loginInProgress = false;
+            if (btn) btn.disabled = false;
+            if (label) label.textContent = originalText;
+        });
 }
 function initFirebase() {
     if (!FIREBASE_CONFIG || !window.firebase) return;

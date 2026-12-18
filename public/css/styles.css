@@ -743,3 +743,23 @@ body.locked #gate {
   transform: none;
   box-shadow: none;
 }
+
+.text-link {
+  background: none;
+  border: 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--ac) 45%, transparent);
+  border-radius: 0;
+  padding: 0;
+  height: auto;
+  color: var(--ac);
+  font-weight: 600;
+  font-size: inherit;
+  cursor: pointer;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.text-link:hover {
+  color: var(--ac-2);
+  border-bottom-color: var(--ac-2);
+  transform: none;
+}

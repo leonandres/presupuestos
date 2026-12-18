@@ -266,16 +266,38 @@ function renderPriceHistoryView() {
         const olderMonth = newestFirst[position + 1];
         const olderPrice = olderMonth ? history[olderMonth] : 0;
         const changePercent = olderPrice ? (history[month] - olderPrice) / olderPrice * 100 : null;
-        return `<tr><td>${escapeHtml(month)}</td><td class="r">${formatMoney(history[month])}</td>
-      <td class="r">${changePercent === null ? '—' : (changePercent > 0 ? '+' : '') + round2(changePercent) + ' %'}</td></tr>`;
+        return `<tr>
+                    <td>${escapeHtml(month)}</td>
+                    <td class="r">${formatMoney(history[month])}</td>
+                    <td class="r">${changePercent === null ? '—' : (changePercent > 0 ? '+' : '') + round2(changePercent) + ' %'}</td>
+                </tr>`;
     }).join('') || '<tr><td colspan="3" class="mu">Sin precios cargados.</td></tr>';
-    return `<div class="card"><div class="row"><label style="flex:2">Material<select onchange="state.historyMaterialId=this.value;renderApp()">${selectOptions(state.materials, material.id)}</select></label>
-    <label>Consultar mes<input type="month" value="${escapeHtml(queryMonth)}" onchange="state.historyQueryMonth=this.value;renderApp()"></label></div>
-    <div class="tot big"><span>Precio en ${escapeHtml(queryMonth)}</span><span>${hasData ? formatMoney(priceAtMonth(material, queryMonth)) : 'sin dato'}</span></div>
-    ${hasData && history[queryMonth] == null ? '<div class="mu">No se cargó precio ese mes: se usa el último anterior.</div>' : ''}
-    ${!hasData ? `<div class="mu">${firstMonth ? 'El primer precio cargado es de ' + escapeHtml(firstMonth) + '.' : 'Todavía no hay precios cargados.'}</div>` : ''}</div>
-  <div class="card w"><table style="min-width:360px"><thead><tr><th>Mes</th><th class="r">Precio</th><th class="r">Variación</th></tr></thead><tbody>${rows}</tbody></table></div>
-  <div class="mu">Para cargar un precio de un mes pasado, elegí ese mes arriba y editá el precio en Materiales y stock.</div>`;
+    return `<div class="card">
+                <div class="row">
+                    <label style="flex:2">Material<select onchange="state.historyMaterialId=this.value;renderApp()">${selectOptions(state.materials, material.id)}</select></label>
+                    <label>Consultar mes<input type="month" value="${escapeHtml(queryMonth)}" onchange="state.historyQueryMonth=this.value;renderApp()"></label>
+                </div>
+                <div class="tot big">
+                    <span>Precio en ${escapeHtml(queryMonth)}</span><span>${hasData ? formatMoney(priceAtMonth(material, queryMonth)) : 'sin dato'}</span>
+                </div>
+                ${hasData && history[queryMonth] == null ? '<div class="mu">No se cargó precio ese mes: se usa el último anterior.</div>' : ''}
+                ${!hasData ? `<div class="mu">${firstMonth ? 'El primer precio cargado es de ' + escapeHtml(firstMonth) + '.' : 'Todavía no hay precios cargados.'}</div>` : ''}
+            </div>
+            <div class="card w">
+                <table style="min-width:360px">
+                    <thead>
+                        <tr>
+                            <th>Mes</th>
+                            <th class="r">Precio</th>
+                            <th class="r">Variación</th>
+                        </tr>
+                    </thead>
+                    <tbody>${rows}</tbody>
+                </table>
+            </div>
+            <div class="mu">
+                Se guarda el último precio registrado de cada mes (mes activo: <strong>${escapeHtml(state.month)}</strong>). Para cargar un precio de un mes pasado, elegí ese mes arriba y editá el precio en <a href="#" class = "text-link" onclick = "state.tab = 'materials'; renderApp(); return false;">Materiales y stock</a>.
+            </div>`;
 }
 
 /* ---------- Estructura general ---------- */

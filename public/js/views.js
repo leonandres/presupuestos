@@ -159,6 +159,15 @@ function renderBudgetView() {
                 </tr>`;
     }).join('') : '<tr><td colspan="7" class="mu">Agregá tareas al presupuesto.</td></tr>';
 
+    const extraItems = budget.extraItems || [];
+    const extraRows = extraItems.map((extraItem, index) => `<tr>
+                    <td><input value="${escapeHtml(extraItem.description)}" onchange="updateExtraItem(${index},'description',this.value)"></td>
+                    <td><input inputmode="decimal" value="${extraItem.quantity}" onchange="updateExtraItem(${index},'quantity',this.value)"></td>
+                    <td><input inputmode="decimal" value="${extraItem.unitPrice}" onchange="updateExtraItem(${index},'unitPrice',this.value)"></td>
+                    <td class="r">${money(extraItem.quantity * extraItem.unitPrice)}</td>
+                    <td><button class="x" onclick="removeExtraItem(${index})">Quitar</button></td>
+                </tr>`).join('') || '<tr><td colspan="5" class="mu">Sin extras. Agregá un flete u otros costos que no son una tarea.</td></tr>';
+
     const materialRows = Object.keys(result.quantityNeeded).map(materialId => {
         const material = findMaterial(materialId);
         const needed = result.quantityNeeded[materialId];
@@ -216,6 +225,25 @@ function renderBudgetView() {
                 </div>
             </div>
 
+            <h2>Extras (flete y otros costos)</h2>
+            <div class="card w">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Descripción</th>
+                            <th class="r">Cantidad</th>
+                            <th class="r">Precio unitario</th>
+                            <th class="r">Subtotal</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>${extraRows}</tbody>
+                </table>
+                <div style="margin-top:8px">
+                    <button onclick="addExtraItem()">+ Agregar extra (flete, otros)</button>
+                </div>
+            </div>
+
             <div class="card">
                 <div class="tot">
                     <span>Tiempo estimado</span><b>${round2(result.totalHours)} h · ${round2(result.totalHours / 8)} jornadas de 8 h</b>
@@ -226,6 +254,7 @@ function renderBudgetView() {
                 ${showPrices ? `<div class="tot">
                     <span>Materiales ${budget.includeMaterials ? '' : '<span class="mu">(no incluidos)</span>'}</span><b class="${budget.includeMaterials ? '' : 'mu'}">${money(result.materialsCost)}</b>
                 </div>` : ''}
+                ${showPrices && extraItems.length ? `<div class="tot"><span>Extras</span><b>${money(result.extrasCost)}</b></div>` : ''}
                 ${budget.overheadPercent ? `<div class="tot"><span>Gastos / ganancia ${budget.overheadPercent}%</span><b>${money(result.overhead)}</b></div>` : ''}
                 ${showPrices ? `<div class="tot big">
                     <span>Total</span><span>${money(result.total)}</span></div>` : ''}

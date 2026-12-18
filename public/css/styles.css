@@ -215,7 +215,7 @@ button {
 @media print {
   .tabs,
   button,
-  #st,
+  #status-line,
   .top .row,
   details,
   .nop {
@@ -322,7 +322,7 @@ th.r {
 td {
   font-variant-numeric: tabular-nums;
 }
-#st {
+#status-line {
   font-size: 12px;
   color: var(--mu);
 }

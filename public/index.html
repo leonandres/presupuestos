@@ -5,41 +5,44 @@
 <title>Obra: stock, precios y presupuestos</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="styles.css">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 </head>
 <body>
-<div id="gate"><div class="card" style="max-width:420px;margin:14vh auto 0;text-align:center">
-<h1 style="display:inline-block;text-align:left">Obra <span>stock, precios y presupuestos</span></h1>
-<p class="mu" style="margin:16px 0">Iniciá sesión para ver tus materiales, tareas y presupuestos.</p>
-<button class="pri" onclick="fbLogin()">Iniciar sesión con Google</button>
-<div id="gst" class="mu" style="margin-top:12px"></div></div></div>
-<main>
-<div class="top">
-  <h1>Obra <span>stock, precios y presupuestos</span></h1>
-  <div class="row" style="align-items:center">
-    <label style="min-width:150px">Precios vigentes en el mes<input type="month" id="mes" onchange="S.month=this.value;render()"></label>
+  <div id="gate">
+    <div class="card" style="max-width:420px;margin:14vh auto 0;text-align:center">
+      <h1 style="display:inline-block;text-align:left">Obra <span>stock, precios y presupuestos</span></h1>
+      <p class="mu" style="margin:16px 0">Iniciá sesión para ver tus materiales, tareas y presupuestos.</p>
+      <button class="pri" onclick="fbLogin()">Iniciar sesión con Google</button>
+      <div id="gst" class="mu" style="margin-top:12px"></div>
+    </div>
   </div>
-</div>
-<div id="fb" class="row" style="align-items:center;margin-top:8px"></div>
-<div id="st"></div>
-<div class="tabs" id="tabs"></div>
-<div id="app"></div>
-<div class="card nop"><b>Copia de seguridad</b>
-<div class="mu" style="margin:4px 0 8px">Descargá un archivo con todos tus datos de vez en cuando. Con ese archivo podés recuperar todo en esta página.</div>
-<div class="row"><button onclick="backup()">Descargar copia</button><button onclick="document.getElementById('rf').click()">Restaurar copia</button><input type="file" id="rf" accept=".json,application/json" hidden onchange="restore(this)"></div></div>
-<p class="mu">Los datos se guardan automáticamente. Para guardar como PDF usá Imprimir del navegador (Ctrl + P).</p>
-</main>
-<script src="config.js"></script>
-<script src="js/utils.js"></script>
-<script src="js/state.js"></script>
-<script src="js/calc.js"></script>
-<script src="js/storage.js"></script>
-<script src="js/auth.js"></script>
-<script src="js/actions.js"></script>
-<script src="js/views.js"></script>
-<script src="js/app.js"></script>
+  <main>
+    <div class="top">
+      <h1>Obra <span>stock, precios y presupuestos</span></h1>
+      <div class="row" style="align-items:center">
+        <label style="min-width:150px">Precios vigentes en el mes<input type="month" id="mes" onchange="S.month=this.value;render()"></label>
+      </div>
+    </div>
+    <div id="fb" class="row" style="align-items:center;margin-top:8px"></div>
+    <div id="st"></div>
+    <div class="tabs" id="tabs"></div>
+    <div id="app"></div>
+    <div class="card nop"><b>Copia de seguridad</b>
+    <div class="mu" style="margin:4px 0 8px">Descargá un archivo con todos tus datos de vez en cuando. Con ese archivo podés recuperar todo en esta página.</div>
+    <div class="row"><button onclick="backup()">Descargar copia</button><button onclick="document.getElementById('rf').click()">Restaurar copia</button><input type="file" id="rf" accept=".json,application/json" hidden onchange="restore(this)"></div></div>
+    <p class="mu">Los datos se guardan automáticamente. Para guardar como PDF usá Imprimir del navegador (Ctrl + P).</p>
+  </main>
+  <script src="config.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/state.js"></script>
+  <script src="js/calc.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/actions.js"></script>
+  <script src="js/views.js"></script>
+  <script src="js/app.js"></script>
 </body>
 </html>

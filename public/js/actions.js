@@ -70,7 +70,7 @@ function removeTaskMaterial(taskId, index) {
 function addBudget() {
     const budget = {
         id: newId(), name: 'Presupuesto nuevo', client: '', includeMaterials: true, overheadPercent: 0,
-        priceMonth: state.month, showPrices: true, clientSuppliedMaterialIds: [], lines: []
+        priceMonth: state.month, showPrices: true, clientSuppliedMaterialIds: [], extraItems: [], lines: []
     };
     state.budgets.push(budget);
     state.currentBudgetId = budget.id;
@@ -112,5 +112,22 @@ function updateBudgetLine(index, field, value) {
 }
 function removeBudgetLine(index) {
     currentBudget().lines.splice(index, 1);
+    changed();
+}
+
+/* --- extras del presupuesto (flete, otros costos) --- */
+function addExtraItem() {
+    const budget = currentBudget();
+    budget.extraItems = budget.extraItems || [];
+    budget.extraItems.push({ description: 'Flete', quantity: 1, unitPrice: 0 });
+    changed();
+}
+function updateExtraItem(index, field, value) {
+    const extraItem = currentBudget().extraItems[index];
+    extraItem[field] = field === 'description' ? value : parseNumber(value);
+    changed();
+}
+function removeExtraItem(index) {
+    currentBudget().extraItems.splice(index, 1);
     changed();
 }

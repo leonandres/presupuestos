@@ -21,7 +21,9 @@ function calculateBudget(budget) {
         laborCost += lineLaborCost; materialsCost += lineMaterialsCost; totalHours += lineHours;
         lineDetails.push({ task, line, laborCost: lineLaborCost, materialsCost: lineMaterialsCost, hours: lineHours });
     });
-    const subtotal = laborCost + (budget.includeMaterials ? materialsCost : 0);
+    // Extras: costos sueltos que no son una tarea (flete, volquete, etc.)
+    const extrasCost = (budget.extraItems || []).reduce((total, extraItem) => total + extraItem.quantity * extraItem.unitPrice, 0);
+    const subtotal = laborCost + (budget.includeMaterials ? materialsCost : 0) + extrasCost;
     const overhead = subtotal * (budget.overheadPercent || 0) / 100;
-    return { laborCost, materialsCost, totalHours, quantityNeeded, lineDetails, subtotal, overhead, total: subtotal + overhead };
+    return { laborCost, materialsCost, extrasCost, totalHours, quantityNeeded, lineDetails, subtotal, overhead, total: subtotal + overhead };
 }
